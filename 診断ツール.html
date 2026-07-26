@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<title>診断ツール</title>
+<style>
+  :root{
+    --bg:#FDFBFF;
+    --card:#FFFFFF;
+    --ink:#312F45;
+    --muted:#8F8AA8;
+    --pink:#FF7C9B;
+    --purple:#8A8AFD;
+    --cyan:#48C8D9;
+    --green:#2FBF57;
+    --orange:#FFA94D;
+    --pink-soft:#FFE5EC;
+    --purple-soft:#EAEAFF;
+    --cyan-soft:#DEF6FA;
+    --green-soft:#E1F9E6;
+    --orange-soft:#FFF1E1;
+    --sage:var(--purple);
+    --sage-deep:#6C5CE0;
+    --sage-soft:var(--purple-soft);
+    --gold:var(--pink);
+    --gold-soft:var(--pink-soft);
+    --divider:#EFEBFA;
+    --shadow: 0 8px 26px rgba(138,138,253,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Yu Gothic","YuGothic","Hiragino Kaku Gothic ProN","Hiragino Sans",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:60px;
+  }
+  .serif{
+    font-family:"Yu Mincho","YuMincho","Hiragino Mincho ProN",serif;
+  }
+  .round-title{
+    font-family:"Zen Maru Gothic","M PLUS Rounded 1c",sans-serif;
+    font-weight:700;
+  }
+  #previewBar{
+    position:sticky;
+    top:0;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    background:rgba(253,251,255,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--divider);
+    padding:10px 12px;
+    font-size:12px;
+    color:var(--muted);
+  }
+  #previewBar button{
+    border:1px solid var(--divider);
+    background:#fff;
+    color:var(--ink);
+    font-size:12px;
+    padding:6px 10px;
+    border-radius:999px;
+    cursor:pointer;
+  }
+  #previewBar button.active{
+    background:var(--sage);
+    color:#fff;
+    border-color:var(--sage);
+  }
+  .wrap{
+    max-width:480px;
+    margin:0 auto;
+    padding:28px 20px 10px;
+  }
+  header.top{
+    text-align:center;
+    margin-bottom:28px;
+  }
+  header.top .eyebrow{
+    font-size:12px;
+    letter-spacing:0.14em;
+    color:var(--sage-deep);
+    margin-bottom:8px;
+  }
+  header.top h1{
+    font-size:22px;
+    line-height:1.6;
+    margin:0 0 10px;
+    font-weight:600;
+  }
+  header.top p{
+    font-size:13px;
+    color:var(--muted);
+    line-height:1.7;
+    margin:0;
+  }
+  .card{
+    background:var(--card);
+    border-radius:20px;
+    padding:22px 20px;
+    margin-bottom:16px;
+    box-shadow:var(--shadow);
+  }
+  .q-title{
+    font-size:14px;
+    font-weight:600;
+    margin:0 0 4px;
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+  }
+  .q-title .q-no{
+    font-size:11px;
+    color:#fff;
+    background:var(--purple);
+    padding:2px 8px;
+    border-radius:999px;
+    letter-spacing:0.05em;
+  }
+  .q-no.q1{background:var(--cyan);}
+  .q-no.q2{background:var(--green);}
+  .q-no.q3{background:var(--purple);}
+  .q-no.q4{background:var(--pink);}
+  .q-no.q5{background:var(--orange);}
+  .q-no.q6{background:var(--cyan);}
+  .q-no.q7{background:var(--pink);}
+  #opt-income .opt-btn.selected{background:var(--cyan);border-color:var(--cyan);}
+  #opt-age .opt-btn.selected{background:var(--green);border-color:var(--green);}
+  #opt-marriage .opt-btn.selected{background:var(--purple);border-color:var(--purple);}
+  #opt-child .opt-btn.selected{background:var(--pink);border-color:var(--pink);}
+  #opt-invest .opt-btn.selected{background:var(--orange);border-color:var(--orange);}
+  #opt-savings .opt-btn.selected{background:var(--cyan);border-color:var(--cyan);}
+  #opt-selfscore .opt-btn.selected{background:var(--pink);border-color:var(--pink);}
+  .q-sub{
+    font-size:12px;
+    color:var(--muted);
+    margin:0 0 14px;
+  }
+  .options{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+  }
+  .options.two-col{grid-template-columns:repeat(2,1fr);}
+  .options.four-col{grid-template-columns:repeat(2,1fr);}
+  .opt-btn{
+    border:1px solid var(--divider);
+    background:#F9F8FF;
+    color:var(--ink);
+    padding:12px 6px;
+    border-radius:12px;
+    font-size:13px;
+    text-align:center;
+    cursor:pointer;
+    transition:all .15s ease;
+    font-family:inherit;
+  }
+  .opt-btn:active{transform:scale(0.97);}
+  .opt-btn.selected{
+    background:var(--sage);
+    border-color:var(--sage);
+    color:#fff;
+    font-weight:600;
+  }
+  #startCta{
+    display:block;
+    width:100%;
+    margin-top:8px;
+    padding:16px;
+    border:none;
+    border-radius:14px;
+    background:linear-gradient(135deg, var(--pink), var(--purple));
+    color:#fff;
+    font-size:15px;
+    font-weight:600;
+    letter-spacing:0.02em;
+    cursor:pointer;
+    box-shadow:0 8px 20px rgba(255,124,155,0.3);
+    opacity:0.4;
+    pointer-events:none;
+    transition:opacity .25s ease;
+  }
+  #startCta.ready{opacity:1;pointer-events:auto;}
+
+  /* ---- result screen ---- */
+  #screen-result{display:none;}
+  .step-label{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:0 0 14px;
+  }
+  .step-num{
+    width:26px;height:26px;
+    border-radius:50%;
+    background:var(--sage-soft);
+    color:var(--sage-deep);
+    font-size:12px;
+    font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .step-name{
+    font-size:13px;
+    color:var(--sage-deep);
+    letter-spacing:0.04em;
+    font-weight:600;
+  }
+  .step-num.n1{background:var(--cyan-soft);color:#1C8A99;}
+  .step-name.n1{color:#1C8A99;}
+  .step-num.n2{background:var(--green-soft);color:#1F9440;}
+  .step-name.n2{color:#1F9440;}
+  .step-num.n3{background:var(--orange-soft);color:#B5701C;}
+  .step-name.n3{color:#B5701C;}
+  .step-num.n4{background:var(--purple-soft);color:#5C5CE0;}
+  .step-name.n4{color:#5C5CE0;}
+  .step-num.n5{background:var(--pink-soft);color:#E24B72;}
+  .step-name.n5{color:#E24B72;}
+  .note.cyan{background:var(--cyan-soft);color:#1C7A87;}
+  .note.pink{background:var(--pink-soft);color:#C2455F;}
+  .note.orange{background:var(--orange-soft);color:#95601A;}
+  .headline-num{
+    font-size:30px;
+    font-weight:700;
+    line-height:1.3;
+    margin:2px 0 2px;
+  }
+  .headline-num .unit{
+    font-size:15px;
+    font-weight:500;
+    margin-left:2px;
+  }
+  .headline-cap{
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:16px;
+  }
+  .row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:10px 0;
+    border-top:1px solid var(--divider);
+    font-size:13px;
+  }
+  .row:first-of-type{border-top:none;}
+  .row .label{color:var(--muted);}
+  .row .value{font-weight:600;font-size:14px;}
+  .note{
+    margin-top:14px;
+    background:var(--sage-soft);
+    border-radius:12px;
+    padding:12px 14px;
+    font-size:12.5px;
+    line-height:1.75;
+    color:var(--sage-deep);
+  }
+  .note.gold{
+    background:var(--gold-soft);
+    color:#7A5A32;
+  }
+  .divider-line{
+    height:1px;
+    background:var(--divider);
+    margin:6px 0 18px;
+  }
+  .num-value{
+    transition:filter .4s ease;
+    display:inline-block;
+  }
+  .blurred .num-value{
+    filter:blur(7px);
+    user-select:none;
+  }
+  .lock-tag{
+    display:none;
+    align-items:center;
+    gap:4px;
+    font-size:10.5px;
+    color:var(--gold);
+    background:var(--gold-soft);
+    padding:2px 8px;
+    border-radius:999px;
+    margin-left:8px;
+    vertical-align:middle;
+  }
+  .blurred .lock-tag{display:inline-flex;}
+  .cta-box{
+    margin-top:18px;
+    text-align:center;
+  }
+  .cta-box p{
+    font-size:12.5px;
+    color:var(--muted);
+    margin:0 0 12px;
+    line-height:1.7;
+  }
+  #reserveBtn{
+    display:inline-block;
+    width:100%;
+    padding:17px;
+    border:none;
+    border-radius:14px;
+    background:linear-gradient(135deg, var(--pink), var(--purple));
+    color:#fff;
+    font-size:15px;
+    font-weight:700;
+    letter-spacing:0.02em;
+    cursor:pointer;
+    box-shadow:0 8px 20px rgba(255,124,155,0.3);
+    font-family:inherit;
+  }
+  #reserveBtn .small{
+    display:block;
+    font-size:11px;
+    font-weight:400;
+    margin-top:3px;
+    opacity:0.9;
+  }
+  .foot-note{
+    max-width:480px;
+    margin:24px auto 0;
+    padding:0 20px;
+    font-size:10.5px;
+    line-height:1.8;
+    color:#B3AC9E;
+  }
+  .foot-note div{margin-bottom:4px;}
+
+  /* progress bar for one-question-per-screen flow */
+  .progress-wrap{
+    max-width:480px;
+    margin:0 auto;
+    padding:16px 20px 0;
+  }
+  .progress-bar-bg{
+    height:6px;
+    background:var(--divider);
+    border-radius:999px;
+    overflow:hidden;
+  }
+  .progress-bar-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--cyan), var(--purple));
+    border-radius:999px;
+    transition:width .35s ease;
+    width:0%;
+  }
+  .progress-label{
+    text-align:right;
+    font-size:11px;
+    color:var(--muted);
+    margin-top:6px;
+  }
+  .q-step{
+    display:none;
+    animation:fadeIn .3s ease;
+  }
+  .q-step.active{display:block;}
+  @keyframes fadeIn{
+    from{opacity:0; transform:translateY(8px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .back-link{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    font-size:12px;
+    color:var(--muted);
+    background:none;
+    border:none;
+    cursor:pointer;
+    padding:4px 0 14px;
+    font-family:inherit;
+  }
+
+  /* gap score bar */
+  .gap-wrap{margin:10px 0 4px;}
+  .gap-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px;}
+  .gap-bar-bg{
+    position:relative;
+    height:10px;
+    background:var(--divider);
+    border-radius:999px;
+    margin-bottom:6px;
+    overflow:visible;
+  }
+  .gap-bar-fill{
+    position:absolute;left:0;top:0;height:100%;
+    border-radius:999px;
+    background:linear-gradient(90deg, var(--cyan), var(--purple));
+  }
+  .gap-marker{
+    position:absolute;top:-4px;
+    width:2px;height:18px;
+    background:var(--pink);
+  }
+  .gap-marker::after{
+    content:attr(data-label);
+    position:absolute;
+    top:-18px;left:50%;
+    transform:translateX(-50%);
+    font-size:10px;
+    color:var(--pink);
+    white-space:nowrap;
+    font-weight:600;
+  }
+</style>
+</head>
+<body>
+
+<div id="previewBar">
+  <span>確認用</span>
+  <button id="previewToggleBtn" onclick="togglePreview()">申し込み後の画面を見る</button>
+</div>
+
+<!-- ===================== QUIZ SCREEN ===================== -->
+<div class="progress-wrap" id="progressWrap">
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+  <div class="progress-label" id="progressLabel">Q1 / 6</div>
+</div>
+<div id="screen-quiz" class="wrap">
+  <header class="top">
+    <div class="eyebrow serif">MONEY CHECK</div>
+    <h1 class="round-title">あなたの手残り、<br>ちゃんと知っていますか？</h1>
+    <p>7つタップするだけ、50秒。<br>あなたの今の数字から、これからを一緒に見てみましょう。</p>
+  </header>
+
+  <div class="card q-step active" data-step="1">
+    <p class="q-title"><span class="q-no q1">Q1</span>年収（額面）</p>
+    <p class="q-sub">ボーナス込みのおおよその金額でOKです</p>
+    <div class="options" id="opt-income"></div>
+  </div>
+
+  <div class="card q-step" data-step="2">
+    <button class="back-link" onclick="goToStep(1)">← 戻る</button>
+    <p class="q-title"><span class="q-no q2">Q2</span>年代</p>
+    <p class="q-sub"></p>
+    <div class="options" id="opt-age"></div>
+  </div>
+
+  <div class="card q-step" data-step="3">
+    <button class="back-link" onclick="goToStep(2)">← 戻る</button>
+    <p class="q-title"><span class="q-no q3">Q3</span>既婚・未婚</p>
+    <p class="q-sub"></p>
+    <div class="options two-col" id="opt-marriage"></div>
+  </div>
+
+  <div class="card q-step" data-step="4">
+    <button class="back-link" onclick="goToStep(3)">← 戻る</button>
+    <p class="q-title"><span class="q-no q4">Q4</span>お子さまは</p>
+    <p class="q-sub"></p>
+    <div class="options two-col" id="opt-child"></div>
+  </div>
+
+  <div class="card q-step" data-step="5">
+    <button class="back-link" onclick="goToStep(4)">← 戻る</button>
+    <p class="q-title"><span class="q-no q5">Q5</span>これから気になるライフイベントは？</p>
+    <p class="q-sub">当てはまるものをすべて選んでください（複数選択可）</p>
+    <div class="options two-col" id="opt-lifeevents"></div>
+    <button id="lifeeventsNextBtn" class="opt-btn" style="width:100%;margin-top:12px;background:var(--sage);border-color:var(--sage);color:#fff;font-weight:600;opacity:0.4;pointer-events:none;" onclick="nextStep()">次へ</button>
+  </div>
+
+  <div class="card q-step" data-step="6">
+    <button class="back-link" onclick="goToStep(5)">← 戻る</button>
+    <p class="q-title"><span class="q-no q6">Q6</span>投資の経験</p>
+    <p class="q-sub"></p>
+    <div class="options two-col" id="opt-invest"></div>
+  </div>
+
+  <div class="card q-step" data-step="7">
+    <button class="back-link" onclick="goToStep(6)">← 戻る</button>
+    <p class="q-title"><span class="q-no q7">Q7</span>いま、毎月貯金にまわせている額（最後の質問です）</p>
+    <p class="q-sub">先取り貯金・積立も含めて</p>
+    <div class="options two-col" id="opt-savings"></div>
+  </div>
+</div>
+
+<!-- ===================== RESULT SCREEN ===================== -->
+<div id="screen-result" class="wrap">
+
+  <header class="top">
+    <div class="eyebrow serif">RESULT</div>
+    <h1 class="round-title">あなたのお金の自信レベル診断</h1>
+  </header>
+
+  <!-- STEP1 -->
+  <div class="card">
+    <div class="step-label"><span class="step-num n1">1</span><span class="step-name n1">今年、お給料から引かれている額</span></div>
+    <div class="headline-num"><span class="num-value" id="s1-total">-</span></div>
+    <div class="headline-cap">年間の合計額</div>
+    <div class="row"><span class="label">社会保険料</span><span class="value num-value" id="s1-shakai">-</span></div>
+    <div class="row"><span class="label">所得税</span><span class="value num-value" id="s1-shotoku">-</span></div>
+    <div class="row"><span class="label">住民税</span><span class="value num-value" id="s1-juumin">-</span></div>
+    <div class="note cyan">🌱 毎月の明細にのっている数字ですが、1年ぶんを合計して見たことのある方はほとんどいらっしゃいません。</div>
+  </div>
+
+  <!-- STEP2 -->
+  <div class="card">
+    <div class="step-label"><span class="step-num n2">2</span><span class="step-name n2">今年の手取り</span></div>
+    <div class="headline-num"><span class="num-value" id="s2-year">-</span></div>
+    <div class="headline-cap">手取り年額</div>
+    <div class="row"><span class="label">月あたり</span><span class="value num-value" id="s2-month">-</span></div>
+    <div class="row"><span class="label">いま毎月貯金にまわせている額</span><span class="value num-value" id="s2-savings">-</span></div>
+  </div>
+
+  <!-- STEP3: ライフイベント費用（ぼかし） -->
+  <div class="card blurred" id="step4-card">
+    <div class="step-label"><span class="step-num n3">3</span><span class="step-name n3" id="s4-heading">あなたが選んだライフイベントを想定すると</span></div>
+    <div id="s4-eventcards"></div>
+    <div class="note cyan" id="s4-note">-</div>
+  </div>
+
+  <!-- STEP5: 目標貯金額との差（ぼかし） -->
+  <div class="card blurred" id="step5-card">
+    <div class="step-label"><span class="step-num n4">4</span><span class="step-name n4">この先のために、毎月そなえたい額</span></div>
+    <div class="headline-num"><span class="num-value" id="s5-target">-</span><span class="lock-tag">🔒申し込みで表示</span></div>
+    <div class="headline-cap" id="s5-rate-cap">毎月そなえたい額の目安（手取りの20%）</div>
+    <div class="row"><span class="label">いまの貯金（月）</span><span class="value num-value" id="s5-now">-</span></div>
+    <div class="row"><span class="label">その差</span><span class="value"><span class="num-value" id="s5-diff">-</span><span class="lock-tag">🔒申し込みで表示</span></span></div>
+
+    <div class="divider-line"></div>
+
+    <div class="headline-cap" id="s5-sim-heading" style="margin-bottom:8px;">同じ月額を10年間続けたら（年率5%で試算）</div>
+    <div id="s5-chart" class="num-value" style="margin-bottom:10px;display:block;width:100%;"></div>
+    <div class="row"><span class="label">貯金だけの場合</span><span class="value num-value" id="s5-cash10">-</span></div>
+    <div class="row"><span class="label">投資に回した場合</span><span class="value num-value" id="s5-invest10">-</span></div>
+    <div class="row"><span class="label">その差</span><span class="value"><span class="num-value" id="s5-investdiff10">-</span><span class="lock-tag">🔒申し込みで表示</span></span></div>
+
+    <div class="note orange" id="s5-invest-advice">-</div>
+    <div class="note orange" style="margin-top:8px;font-size:11px;">※ 年率5%はNISA等での運用を想定した仮の数字で、将来の成果を保証するものではありません。</div>
+
+    <div class="note pink">
+      投資経験や年収に関わらず、いまのお金の「置き場所」を少し変えるだけで、この差はぐっと縮められます。
+    </div>
+
+    <div class="cta-box">
+      <p>あなたのライフプランに合わせたお話を、無料体験会でお伝えします。</p>
+      <button id="reserveBtn" onclick="reserveClicked()">
+        今すぐ無料体験会に申し込む
+        <span class="small">申し込むとぼかしが外れます</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="foot-note">
+    <div>・税金・社会保険料：国税庁／厚生労働省／協会けんぽ の公表資料をもとに試算（2026年時点の概算）</div>
+    <div>・2025年度税制改正により基礎控除等の扱いが変更されているため、本番公開前に国税庁の最新資料と突き合わせて数値を確定してください</div>
+    <div>・子育て費用：文部科学省「令和5年度子供の学習費調査」／内閣府「子育て費用に関する調査」をもとに試算</div>
+    <div>・結婚費用：ゼクシィ結婚トレンド調査2024（挙式・披露宴 総額）をもとに試算</div>
+    <div>・住宅購入費用：住宅金融支援機構「フラット35利用者調査」の平均的な物件価格・頭金割合をもとに試算</div>
+    <div>・老後資金：金融庁・厚生労働省の公的年金試算等をもとにした一般的な目安（夫婦世帯の場合）</div>
+    <div>・自信スコアは簡易的な目安であり、実際の家計状況とは異なる場合があります。</div>
+    <div>・上記はすべて概算です。会社員・扶養の状況・お住まいなどにより実際の金額は変わります。</div>
+  </div>
+</div>
+
+<script>
+/* ---------------- data ---------------- */
+const incomeOptions = [250,300,400,500,600,800]; // 万円
+const ageOptions = ['20代','30代','40代','50代','60代'];
+const marriageOptions = [
+  {label:'未婚', value:'single'},
+  {label:'既婚', value:'married'},
+];
+const childOptions = [
+  {label:'いない', value:'none'},
+  {label:'いる', value:'has'},
+];
+const lifeEventOptions = [
+  {label:'結婚', value:'marriage'},
+  {label:'子育て', value:'child'},
+  {label:'住宅購入', value:'house'},
+  {label:'老後資金', value:'retirement'},
+  {label:'特にまだ考えていない', value:'none'},
+];
+const investOptions = [
+  {label:'未経験', value:'none', point:0},
+  {label:'NISAのみ', value:'nisa', point:10},
+  {label:'積立投資信託', value:'fund', point:15},
+  {label:'株式・その他あり', value:'stock', point:20},
+];
+const savingsOptions = [
+  {label:'0円', value:0},
+  {label:'〜1万', value:5000},
+  {label:'1〜3万', value:20000},
+  {label:'3〜5万', value:40000},
+  {label:'5万〜', value:50000},
+];
+// 年代別の目標貯金率（無理のない現実的な水準を想定）
+const ageTargetRateMap = {
+  '20代':0.20,
+  '30代':0.20,
+  '40代':0.18,
+  '50代':0.15,
+  '60代':0.10,
+};
+// 年代別の積立想定期間（残りの現役期間を意識した年数）
+const ageProjectionYearsMap = {
+  '20代':40,
+  '30代':30,
+  '40代':20,
+  '50代':15,
+  '60代':10,
+};
+// 投資経験別のアドバイスコメント
+const investAdviceMap = {
+  'none':   'まずは非課税制度（NISAなど）を知ることから始めると、同じ貯金でも増え方が変わってきます。',
+  'nisa':   'NISAはすでに活用中ですね。積立の対象を分散させることで、次のステップに進めます。',
+  'fund':   '積立投資信託の土台はできています。ライフイベントに向けて、金額配分の見直しどころです。',
+  'stock':  '投資経験は十分にあります。今のポートフォリオがライフイベントの時期に合っているか、見直すタイミングかもしれません。',
+};
+const state = { income:null, age:null, marriage:null, child:null, lifeEvents:[], invest:null, savings:null };
+const TOTAL_STEPS = 7;
+let currentStep = 1;
+
+/* ---------------- step navigation ---------------- */
+function updateProgress(){
+  const pct = (currentStep-1)/TOTAL_STEPS*100;
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = 'Q'+currentStep+' / '+TOTAL_STEPS;
+}
+function goToStep(n){
+  document.querySelectorAll('.q-step').forEach(el=>{
+    el.classList.toggle('active', Number(el.dataset.step)===n);
+  });
+  currentStep = n;
+  updateProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function nextStep(){
+  if(currentStep < TOTAL_STEPS){
+    goToStep(currentStep+1);
+  }else{
+    // last question answered → move on to result after a short pause
+    document.getElementById('progressWrap').style.display='none';
+    setTimeout(showResult, 350);
+  }
+}
+updateProgress();
+
+/* ---------------- render option buttons ---------------- */
+function renderOptions(containerId, list, labelFn, onPick){
+  const el = document.getElementById(containerId);
+  list.forEach((item)=>{
+    const btn = document.createElement('button');
+    btn.className='opt-btn';
+    btn.type='button';
+    btn.textContent = labelFn(item);
+    btn.addEventListener('click', ()=>{
+      [...el.children].forEach(c=>c.classList.remove('selected'));
+      btn.classList.add('selected');
+      onPick(item);
+      setTimeout(nextStep, 220);
+    });
+    el.appendChild(btn);
+  });
+}
+
+renderOptions('opt-income', incomeOptions, v=>v+'万', v=>state.income=v);
+renderOptions('opt-age', ageOptions, v=>v, v=>state.age=v);
+renderOptions('opt-marriage', marriageOptions, v=>v.label, v=>state.marriage=v.value);
+renderOptions('opt-child', childOptions, v=>v.label, v=>state.child=v.value);
+renderOptions('opt-invest', investOptions, v=>v.label, v=>state.invest=v);
+renderOptions('opt-savings', savingsOptions, v=>v.label, v=>state.savings=v);
+
+/* ---------------- render multi-select toggle buttons (life events) ---------------- */
+function renderMultiSelect(containerId, list, nextBtnId){
+  const el = document.getElementById(containerId);
+  const nextBtn = document.getElementById(nextBtnId);
+  list.forEach((item)=>{
+    const btn = document.createElement('button');
+    btn.className='opt-btn';
+    btn.type='button';
+    btn.textContent = item.label;
+    btn.addEventListener('click', ()=>{
+      if(item.value==='none'){
+        // 「特にまだ考えていない」を選ぶと他の選択はすべて解除
+        [...el.children].forEach(c=>c.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.lifeEvents = ['none'];
+      }else{
+        // 他の項目を選ぶと「特にまだ考えていない」は解除
+        const noneBtn = [...el.children].find(c=>c.textContent==='特にまだ考えていない');
+        if(noneBtn) noneBtn.classList.remove('selected');
+        btn.classList.toggle('selected');
+        state.lifeEvents = state.lifeEvents.filter(v=>v!=='none');
+        if(btn.classList.contains('selected')){
+          if(!state.lifeEvents.includes(item.value)) state.lifeEvents.push(item.value);
+        }else{
+          state.lifeEvents = state.lifeEvents.filter(v=>v!==item.value);
+        }
+      }
+      nextBtn.classList.toggle('ready', state.lifeEvents.length>0);
+      nextBtn.style.opacity = state.lifeEvents.length>0 ? '1' : '0.4';
+      nextBtn.style.pointerEvents = state.lifeEvents.length>0 ? 'auto' : 'none';
+    });
+    el.appendChild(btn);
+  });
+}
+renderMultiSelect('opt-lifeevents', lifeEventOptions, 'lifeeventsNextBtn');
+
+/* ---------------- formatting ---------------- */
+function yen(n){
+  return Math.round(n).toLocaleString('ja-JP')+'円';
+}
+function manYen(n){
+  const man = Math.round(n/10000);
+  return '約'+man.toLocaleString('ja-JP')+'万円';
+}
+function smartYen(n){
+  // 1万円未満は千円単位、以上は万円単位で見やすく丸める
+  if(Math.abs(n) < 10000){
+    const sen = Math.round(n/1000)*1000;
+    return '約'+sen.toLocaleString('ja-JP')+'円';
+  }
+  return manYen(n);
+}
+
+/* ---------------- tax calculation (手残り診断と同ロジック) ---------------- */
+function calcTax(incomeMan){
+  const income = incomeMan*10000;
+  const shakai = income*0.1523;
+
+  let kyuyoKoujo;
+  if(income<=1625000) kyuyoKoujo=550000;
+  else if(income<=1800000) kyuyoKoujo=income*0.4-100000;
+  else if(income<=3600000) kyuyoKoujo=income*0.3+80000;
+  else if(income<=6600000) kyuyoKoujo=income*0.2+440000;
+  else if(income<=8500000) kyuyoKoujo=income*0.1+1100000;
+  else kyuyoKoujo=1950000;
+
+  let taxableShotoku = income - kyuyoKoujo - shakai - 580000;
+  if(taxableShotoku<0) taxableShotoku=0;
+
+  let shotoku;
+  if(taxableShotoku<=1950000) shotoku=taxableShotoku*0.05-0;
+  else if(taxableShotoku<=3300000) shotoku=taxableShotoku*0.10-97500;
+  else if(taxableShotoku<=6950000) shotoku=taxableShotoku*0.20-427500;
+  else if(taxableShotoku<=9000000) shotoku=taxableShotoku*0.23-636000;
+  else if(taxableShotoku<=18000000) shotoku=taxableShotoku*0.33-1536000;
+  else shotoku=taxableShotoku*0.40-2796000;
+  if(shotoku<0) shotoku=0;
+  shotoku = shotoku*1.021;
+
+  let taxableJumin = income - kyuyoKoujo - shakai - 430000;
+  if(taxableJumin<0) taxableJumin=0;
+  const jumin = taxableJumin*0.10 + 5000;
+
+  const tedori = income - (shakai+shotoku+jumin);
+
+  return {income, shakai, shotoku, jumin, tedori};
+}
+
+/* ---------------- score logic ---------------- */
+function calcConfidenceScore(tedoriMonth, savingsMonth, investPoint){
+  let score = 50;
+  const rate = tedoriMonth>0 ? (savingsMonth/tedoriMonth) : 0;
+  if(rate>=0.10) score += 20;
+  else if(rate>=0.05) score += 10;
+  // 0%は加点なし
+
+  score += investPoint;
+
+  if(score>100) score=100;
+  if(score<0) score=0;
+  return Math.round(score);
+}
+
+/* ---------------- investment projection ---------------- */
+// 毎月一定額を積み立てた場合の将来価値（月次複利）
+function futureValueAnnuity(monthly, years, annualRate){
+  const n = years*12;
+  if(annualRate===0) return monthly*n;
+  const r = annualRate/12;
+  return monthly * ((Math.pow(1+r,n)-1)/r);
+}
+
+// 年ごとの積立推移（貯金 vs 投資）を折れ線グラフのSVGとして描画
+function renderGrowthChart(containerId, years, monthly, annualRate){
+  const w = 400, h = 160, padL = 8, padR = 8, padT = 12, padB = 22;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+
+  const cashPts = [];
+  const investPts = [];
+  for(let y=0; y<=years; y++){
+    cashPts.push(futureValueAnnuity(monthly, y, 0));
+    investPts.push(futureValueAnnuity(monthly, y, annualRate));
+  }
+  const maxVal = Math.max(...investPts, 1);
+
+  function xAt(y){ return padL + (plotW * (y/years)); }
+  function yAt(v){ return padT + plotH - (plotH * (v/maxVal)); }
+
+  function toPath(pts){
+    return pts.map((v,i)=> (i===0?'M':'L') + xAt(i).toFixed(1) + ',' + yAt(v).toFixed(1)).join(' ');
+  }
+
+  const cashPath = toPath(cashPts);
+  const investPath = toPath(investPts);
+  const lastCashY = yAt(cashPts[cashPts.length-1]);
+  const lastInvestY = yAt(investPts[investPts.length-1]);
+
+  const svg = `
+  <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" xmlns="http://www.w3.org/2000/svg">
+    <line x1="${padL}" y1="${padT+plotH}" x2="${padL+plotW}" y2="${padT+plotH}" stroke="#EFEBFA" stroke-width="1"/>
+    <path d="${cashPath}" fill="none" stroke="#48C8D9" stroke-width="2.5"/>
+    <path d="${investPath}" fill="none" stroke="#8A8AFD" stroke-width="2.5"/>
+    <circle cx="${xAt(cashPts.length-1)}" cy="${lastCashY}" r="3.5" fill="#48C8D9"/>
+    <circle cx="${xAt(investPts.length-1)}" cy="${lastInvestY}" r="3.5" fill="#8A8AFD"/>
+    <text x="${padL}" y="${padT+plotH+16}" font-size="10" fill="#8F8AA8">0年</text>
+    <text x="${padL+plotW}" y="${padT+plotH+16}" font-size="10" fill="#8F8AA8" text-anchor="end">${years}年</text>
+  </svg>`;
+  document.getElementById(containerId).innerHTML = svg +
+    `<div style="display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:2px;">
+      <span><span style="display:inline-block;width:10px;height:10px;background:#48C8D9;border-radius:2px;margin-right:4px;"></span>貯金</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#8A8AFD;border-radius:2px;margin-right:4px;"></span>投資（年率${Math.round(annualRate*100)}%）</span>
+    </div>`;
+}
+
+/* ---------------- render result ---------------- */
+function showResult(){
+
+  const r = calcTax(state.income);
+  const tedoriMonth = r.tedori/12;
+
+  document.getElementById('s1-total').textContent = manYen(r.shakai + r.shotoku + r.jumin);
+  document.getElementById('s1-shakai').textContent = manYen(r.shakai);
+  document.getElementById('s1-shotoku').textContent = manYen(r.shotoku);
+  document.getElementById('s1-juumin').textContent = manYen(r.jumin);
+
+  document.getElementById('s2-year').textContent = manYen(r.tedori);
+  document.getElementById('s2-month').textContent = manYen(tedoriMonth);
+  document.getElementById('s2-savings').textContent = manYen(state.savings.value);
+
+  // STEP3: 選択したライフイベントに応じてカードを動的生成
+  const s4heading = document.getElementById('s4-heading');
+  const s4note = document.getElementById('s4-note');
+  const eventCardsEl = document.getElementById('s4-eventcards');
+  const step4Card = document.getElementById('step4-card');
+  eventCardsEl.innerHTML = '';
+
+  const hasChildAlready = state.child==='has';
+  const eventDataMap = {
+    marriage: {
+      label: '結婚にかかる費用',
+      amount: '約344万円',
+    },
+    child: hasChildAlready ? {
+      label: '今のお子さまを大学まで育てる費用（総額）',
+      amount: '約2,900万円',
+      sub: { label:'そのうち、これから貯金で備える教育費', amount:'約1,100万円' },
+    } : {
+      label: 'これから子ども1人を大学まで育てる費用（総額）',
+      amount: '約2,900万円',
+      sub: { label:'そのうち、貯金で備えたい教育費', amount:'約1,100万円' },
+    },
+    house: {
+      label: '住宅購入にかかる自己資金（頭金）の目安',
+      amount: '約500万円',
+      sub: { label:'物件価格（目安）', amount:'約4,000万円' },
+    },
+    retirement: {
+      label: '老後資金として備えておきたい目安額（夫婦世帯）',
+      amount: '約2,000万円',
+    },
+  };
+
+  const selected = state.lifeEvents.filter(v=>v!=='none');
+
+  if(selected.length===0){
+    step4Card.style.display = 'none';
+  }else{
+    step4Card.style.display = 'block';
+    s4heading.textContent = 'あなたが選んだライフイベントを想定すると';
+    selected.forEach(key=>{
+      const d = eventDataMap[key];
+      if(!d) return;
+      const row1 = document.createElement('div');
+      row1.className = 'row';
+      row1.innerHTML = `<span class="label">${d.label}</span><span class="value"><span class="num-value">${d.amount}</span><span class="lock-tag">🔒申し込みで表示</span></span>`;
+      eventCardsEl.appendChild(row1);
+      if(d.sub){
+        const row2 = document.createElement('div');
+        row2.className = 'row';
+        row2.innerHTML = `<span class="label">${d.sub.label}</span><span class="value"><span class="num-value">${d.sub.amount}</span><span class="lock-tag">🔒申し込みで表示</span></span>`;
+        eventCardsEl.appendChild(row2);
+      }
+    });
+    s4note.textContent = '🌱 ライフイベントは、必要になるタイミングで一気に大きな支出になります。早めに全体像を知っておくと、計画が立てやすくなります。';
+    let s4positive = document.getElementById('s4-positive-note');
+    if(!s4positive){
+      s4positive = document.createElement('div');
+      s4positive.id = 's4-positive-note';
+      s4positive.className = 'note pink';
+      s4note.after(s4positive);
+    }
+    s4positive.textContent = 'とはいえ、今のままで大丈夫か不安になる必要はありません。いまのお金の「置き場所」を少し変えるだけで、この負担はぐっと縮められます。';
+  }
+
+  // STEP4: 年代別の目標貯金率をもとに算出
+  const targetRate = ageTargetRateMap[state.age] || 0.20;
+  const targetMonthly = tedoriMonth * targetRate;
+  const diff = targetMonthly - state.savings.value;
+
+  document.getElementById('s5-target').textContent = smartYen(targetMonthly);
+  document.getElementById('s5-now').textContent = smartYen(state.savings.value);
+  document.getElementById('s5-diff').textContent = diff>0 ? ('あと '+smartYen(diff)) : '足りています';
+  document.getElementById('s5-rate-cap').textContent = '毎月そなえたい額の目安（手取りの'+Math.round(targetRate*100)+'%・'+state.age+'目安）';
+  document.getElementById('s5-invest-advice').textContent = investAdviceMap[state.invest.value];
+
+  // 同じ月額を「貯金」vs「投資（年率5%想定）」で続けた場合の比較（積立期間は年代別）
+  const projectionYears = ageProjectionYearsMap[state.age] || 10;
+  const annualRate = 0.05;
+  const cash10 = futureValueAnnuity(targetMonthly, projectionYears, 0);
+  const invest10 = futureValueAnnuity(targetMonthly, projectionYears, annualRate);
+  document.getElementById('s5-sim-heading').textContent = '同じ月額を'+projectionYears+'年間続けたら（年率'+Math.round(annualRate*100)+'%で試算）';
+  document.getElementById('s5-cash10').textContent = manYen(cash10);
+  document.getElementById('s5-invest10').textContent = manYen(invest10);
+  document.getElementById('s5-investdiff10').textContent = manYen(invest10 - cash10);
+  renderGrowthChart('s5-chart', projectionYears, targetMonthly, annualRate);
+
+  document.getElementById('screen-quiz').style.display='none';
+  document.getElementById('screen-result').style.display='block';
+  window.scrollTo(0,0);
+}
+
+/* ---------------- preview toggle (dev only) ---------------- */
+let unlocked = false;
+function togglePreview(){
+  unlocked = !unlocked;
+  document.getElementById('step4-card').classList.toggle('blurred', !unlocked);
+  document.getElementById('step5-card').classList.toggle('blurred', !unlocked);
+  const btn = document.getElementById('previewToggleBtn');
+  btn.textContent = unlocked ? 'ぼかしありに戻す' : '申し込み後の画面を見る';
+  btn.classList.toggle('active', unlocked);
+}
+
+function reserveClicked(){
+  // 本番では、ここを実際の申し込みページ（LINE内リンク or 外部フォーム）への遷移に置き換えてください。
+  if(!unlocked) togglePreview();
+  alert('（デモ）ここを実際の申し込みリンクに差し替えてください。申し込み完了後にぼかしが外れる想定です。');
+}
+</script>
+
+</body>
+</html>
